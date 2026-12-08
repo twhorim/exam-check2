@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026학년도 2학기 2차 정기시험 감독 및 성적처리 연수</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        secondary: {
+                            50: '#f0fdf4',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 커스텀 스크롤바 및 애니메이션 */
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-active {
+            background-color: #2563eb;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+        }
+        .checkbox-wrapper input:checked + div {
+            background-color: #2563eb;
+            border-color: #2563eb;
+        }
+        .checkbox-wrapper input:checked + div svg {
+            display: block;
+        }
+        .checkbox-wrapper input:checked ~ span {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 탭 스크롤바 숨김 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 영역 -->
+    <header class="bg-gradient-to-r from-slate-900 via-primary-900 to-slate-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="bg-blue-500/30 border border-blue-400/40 text-blue-200 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                        교육평가부 주관
+                    </span>
+                    <span class="text-slate-300 text-xs sm:text-sm font-medium">
+                        2026. 12. 8.(화) ~ 12. 11.(금)
+                    </span>
+                </div>
+                <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                    <i data-lucide="clipboard-check" class="w-6 h-6 text-blue-400 shrink-0"></i>
+                    <span>2026학년도 2학기 2차 정기시험 연수</span>
+                </h1>
+            </div>
+            
+            <!-- 전체 진행률 및 초기화 버튼 -->
+            <div class="flex items-center justify-between sm:justify-end gap-3 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/10">
+                <div class="text-xs">
+                    <div class="text-slate-300">내 체크리스트 달성률</div>
+                    <div class="font-bold text-base text-blue-300" id="total-progress-text">0% (0/0)</div>
+                </div>
+                <button onclick="resetAllChecklists()" class="p-2 bg-white/10 hover:bg-white/20 rounded-lg text-slate-200 transition-colors" title="체크리스트 초기화">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 네비게이션 탭 (모바일 가로 스크롤 지원) -->
+        <nav class="bg-white/5 border-t border-white/10">
+            <div class="max-w-5xl mx-auto px-2 sm:px-4 flex overflow-x-auto no-scrollbar py-2 gap-1.5 sm:gap-2" id="nav-tabs">
+                <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn tab-active flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span>운영시각·안내</span>
+                </button>
+                <button onclick="switchTab('homeroom')" data-tab="homeroom" class="nav-btn text-slate-300 hover:bg-white/10 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>담임교사</span>
+                </button>
+                <button onclick="switchTab('main-proctor')" data-tab="main-proctor" class="nav-btn text-slate-300 hover:bg-white/10 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">
+                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                    <span>정감독 체크리스트</span>
+                </button>
+                <button onclick="switchTab('sub-proctor')" data-tab="sub-proctor" class="nav-btn text-slate-300 hover:bg-white/10 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>부감독 체크리스트</span>
+                </button>
+                <button onclick="switchTab('cheating-grading')" data-tab="cheating-grading" class="nav-btn text-slate-300 hover:bg-white/10 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    <span>부정행위·성적처리</span>
+                </button>
+                <button onclick="switchTab('security-error')" data-tab="security-error" class="nav-btn text-slate-300 hover:bg-white/10 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all">
+                    <i data-lucide="file-warning" class="w-4 h-4"></i>
+                    <span>보안·문항오류</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- 1. 교시별 운영시각 및 기본 안내 탭 -->
+        <section id="tab-schedule" class="tab-content fade-in space-y-6">
+            <!-- 상단 요약 배너 및 삽화 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col md:flex-row items-center gap-6">
+                <div class="flex-1 space-y-3">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                        <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+                        <span>필수 확인 사항</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">시험 운영 시각 및 금속탐지기 전수검사</h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        날짜별 시험실과 자율학습실은 <strong>해당 일자 시나리오 및 배정 명령표</strong>를 매일 확인해 주시기 바랍니다. (당일 감독표와 함께 안내 예정)
+                    </p>
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-2 text-sm text-blue-900">
+                        <div class="font-bold flex items-center gap-1.5">
+                            <i data-lucide="scan-line" class="w-4 h-4 text-blue-600"></i>
+                            <span>금속탐지기 전수검사 일정</span>
+                        </div>
+                        <ul class="list-disc list-inside space-y-1 text-blue-800 ml-1">
+                            <li><strong>매일 자율학습 시간:</strong> 자율학습 지도 담당 교사가 전수검사 실시</li>
+                            <li><strong>12/10(목), 12/11(금) 1교시:</strong> 시험 응시학생 <span class="underline font-bold">시험실 입실 시</span> 금속탐지기 전수검사 실시</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 맞춤형 SVG 삽화: 시험 시간표 및 감독관 -->
+                <div class="w-full md:w-64 shrink-0 flex justify-center">
+                    <svg viewBox="0 0 240 200" class="w-56 h-auto drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="20" y="20" width="200" height="160" rx="20" fill="#EFF6FF"/>
+                        <!-- 시계 몸체 -->
+                        <circle cx="120" cy="95" r="55" fill="#FFFFFF" stroke="#2563EB" stroke-width="6"/>
+                        <circle cx="120" cy="95" r="45" fill="#F8FAFC"/>
+                        <!-- 시계 눈금 -->
+                        <line x1="120" y1="55" x2="120" y2="62" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="120" y1="128" x2="120" y2="135" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="80" y1="95" x2="87" y2="95" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="153" y1="95" x2="160" y2="95" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+                        <!-- 시침 & 분침 (9시 정각) -->
+                        <line x1="120" y1="95" x2="95" y2="95" stroke="#1E3A8A" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="120" y1="95" x2="120" y2="65" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="120" cy="95" r="5" fill="#1E3A8A"/>
+                        <!-- 상단 알람 벨 -->
+                        <path d="M75 45 C65 35, 85 25, 95 35 Z" fill="#F59E0B"/>
+                        <path d="M165 45 C175 35, 155 25, 145 35 Z" fill="#F59E0B"/>
+                        <!-- 하단 배지 -->
+                        <rect x="65" y="158" width="110" height="24" rx="12" fill="#2563EB"/>
+                        <text x="120" y="174" font-family="sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">정시 타종 엄수</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 교시별 운영 시각 테이블 카드 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                        <i data-lucide="calendar-clock" class="w-5 h-5 text-primary-600"></i>
+                        <span>교시별 운영 시각표</span>
+                    </h3>
+                    <span class="text-xs text-slate-500">※ 각 교시 본령 15분 전까지 시험실 이동 완료</span>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-center border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-sm border-b border-slate-200">
+                                <th class="py-3.5 px-4 text-left font-bold">구분</th>
+                                <th class="py-3.5 px-4 font-bold text-primary-700 bg-blue-50/50">1교시</th>
+                                <th class="py-3.5 px-4 font-bold text-indigo-700">2교시</th>
+                                <th class="py-3.5 px-4 font-bold text-violet-700">3교시</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-sm sm:text-base">
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="py-3.5 px-4 text-left font-medium text-slate-700">
+                                    시험실 이동 완료 · 문답지 수령
+                                </td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-800 bg-blue-50/30">08:45</td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-800">10:05</td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-800">11:25</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="py-3.5 px-4 text-left font-medium text-slate-700">
+                                    예비령 · OMR 및 필기구 배부
+                                </td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-800 bg-blue-50/30">08:50</td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-800">10:10</td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-800">11:30</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="py-3.5 px-4 text-left font-medium text-slate-700">
+                                    준비령 · 문제지 배부
+                                </td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-800 bg-blue-50/30">08:55</td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-800">10:15</td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-800">11:35</td>
+                            </tr>
+                            <tr class="bg-amber-50/60 hover:bg-amber-50 transition-colors">
+                                <td class="py-3.5 px-4 text-left font-bold text-amber-900 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                    본령 (시험 시작)
+                                </td>
+                                <td class="py-3.5 px-4 font-extrabold text-amber-700 text-base sm:text-lg">09:00</td>
+                                <td class="py-3.5 px-4 font-extrabold text-amber-700 text-base sm:text-lg">10:20</td>
+                                <td class="py-3.5 px-4 font-extrabold text-amber-700 text-base sm:text-lg">11:40</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="py-3.5 px-4 text-left font-medium text-slate-700">
+                                    종료 10분 전 안내
+                                </td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-600 bg-blue-50/30">09:40</td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-600">11:00</td>
+                                <td class="py-3.5 px-4 font-semibold text-slate-600">12:20</td>
+                            </tr>
+                            <tr class="bg-red-50/60 hover:bg-red-50 transition-colors">
+                                <td class="py-3.5 px-4 text-left font-bold text-red-900 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                    종료령 (시험 종료)
+                                </td>
+                                <td class="py-3.5 px-4 font-extrabold text-red-700 text-base sm:text-lg">09:50</td>
+                                <td class="py-3.5 px-4 font-extrabold text-red-700 text-base sm:text-lg">11:10</td>
+                                <td class="py-3.5 px-4 font-extrabold text-red-700 text-base sm:text-lg">12:30</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 감독교사 공통 준수사항 카드 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <h3 class="font-bold text-lg text-rose-700 flex items-center gap-2 mb-4">
+                    <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    <span>감독교사 공통 준수 사항</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                        <div class="font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
+                            <span class="bg-slate-800 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">1</span>
+                            시험실 근무 태도
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            감독 중 <strong>휴대전화·서적·음식물 등을 반입하지 않고</strong> 감독 업무에 집중합니다. 부득이한 학생 동행 시 정감독은 시험실에 남습니다.
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                        <div class="font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
+                            <span class="bg-slate-800 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">2</span>
+                            출제 관련 문의 응대
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            학생에게 <strong>문제 해석이나 정답 판단을 제공하지 않습니다.</strong> 인쇄 이상 외의 문항 문의는 고사본부를 거쳐 교과 관리교사에게 전달합니다.
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                        <div class="font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
+                            <span class="bg-slate-800 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">3</span>
+                            복도감독 협조
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            복도감독은 교시당 1회 이상 전파탐지기 또는 앱으로 순회하고, 의심 정황 또는 <strong>화장실 이용 후 재입실 시 추가 검사</strong>를 맡습니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 담임교사 체크리스트 탭 -->
+        <section id="tab-homeroom" class="tab-content hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col md:flex-row items-center gap-6">
+                <div class="flex-1 space-y-2">
+                    <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full">1. 담임교사 역할</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">아침 조회 및 시험 종료 후 지도</h2>
+                    <p class="text-sm text-slate-600">
+                        아침 조회시간(08:10~08:40) 동안 전자기기 수거와 개인물품 홈베이스 보관 지도를 철저히 진행해 주세요. 아래 항목을 터치하여 완료 여부를 체크할 수 있습니다.
+                    </p>
+                </div>
+                <!-- 맞춤형 SVG 삽화: 소지품 점검 및 전자기기 수거 -->
+                <div class="w-48 shrink-0 flex justify-center">
+                    <svg viewBox="0 0 200 160" class="w-44 h-auto" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="15" y="15" width="170" height="130" rx="18" fill="#ECFDF5"/>
+                        <!-- 보관함 박스 -->
+                        <rect x="45" y="55" width="110" height="75" rx="8" fill="#10B981"/>
+                        <rect x="40" y="45" width="120" height="15" rx="4" fill="#059669"/>
+                        <text x="100" y="98" font-family="sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">전자기기 수거함</text>
+                        <!-- 스마트폰 아이콘 (금지 표시) -->
+                        <rect x="85" y="20" width="30" height="45" rx="5" fill="#334155" stroke="#FFFFFF" stroke-width="2"/>
+                        <circle cx="100" cy="42" r="14" fill="none" stroke="#EF4444" stroke-width="3"/>
+                        <line x1="90" y1="32" x2="110" y2="52" stroke="#EF4444" stroke-width="3"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 아침 조회시간 체크리스트 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                        <i data-lucide="sunrise" class="w-5 h-5 text-amber-500"></i>
+                        <span>아침 조회시간 (08:10 ~ 08:40)</span>
+                    </h3>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md" id="progress-homeroom-morning">0/6 완료</span>
+                </div>
+
+                <div class="space-y-3" data-group="homeroom-morning">
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="hr-1">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong class="text-primary-700">[08:10 방송 안내 예정]</strong> 교실에 임장하여 방송을 듣도록 지도한다.
+                        </span>
+                    </label>
+
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="hr-2">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong class="text-primary-700">[08:20 물품 수거]</strong> 전원을 끈 전자기기 및 제출 대상 물품을 수거한다. 수거 전자기기는 <strong>시험본부(교무실)</strong>에 제출한다.
+                        </span>
+                    </label>
+
+                    <div class="rounded-xl border border-slate-200 overflow-hidden">
+                        <label class="checkbox-wrapper flex items-start gap-3 p-3.5 hover:bg-slate-50 cursor-pointer transition-all">
+                            <input type="checkbox" class="hidden task-checkbox" data-id="hr-3">
+                            <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                                <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                            </div>
+                            <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                                <strong class="text-primary-700">[08:25~08:35 홈베이스 보관]</strong> 가방 및 개인물품을 홈베이스에 두고 08:35까지 복귀하도록 한다. 이후 시험 종료까지 홈베이스 출입을 통제한다.
+                            </span>
+                        </label>
+                        <div class="bg-blue-50/70 px-4 py-3 border-t border-slate-200 text-xs sm:text-sm text-blue-900 space-y-1">
+                            <div>※ 고사 2일째부터는 학생들이 등교 시 홈베이스에 가방 및 개인 물품을 두고 교실에 입실할 수 있도록 지도</div>
+                            <div>※ 지각생의 경우 시험 본부에서 물품 수거 및 금속탐지기 검사 실시, <strong>입실 확인증 발급 후 입실 가능</strong></div>
+                        </div>
+                    </div>
+
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="hr-4">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong class="text-primary-700">[08:35 소지품 순회 점검]</strong> 책상 위에 놓은 안경과 시계를 순회 점검한다. (안경은 손대지 않고 육안으로 확인) 체육복 또는 앞치마 착용과 흑색 연필 지참을 확인한다.
+                        </span>
+                    </label>
+
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="hr-5">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            교시별 이동 당일 이동표 및 명령표로 시험실·자율학습실을 안내한다. 해당 학생이 <strong>본령 15분 전까지</strong> 지정실로 이동하도록 한다.
+                        </span>
+                    </label>
+
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="hr-6">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            담임선생님은 1교시 입실 전 재적, 결시자 학번과 사유, <strong>응시 인원을 앱을 활용하여 기록</strong>한다.
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 시험 후 체크리스트 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                        <i data-lucide="sunset" class="w-5 h-5 text-indigo-500"></i>
+                        <span>시험 종료 후</span>
+                    </h3>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md" id="progress-homeroom-after">0/2 완료</span>
+                </div>
+
+                <div class="space-y-3" data-group="homeroom-after">
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="hr-7">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>수거 물품 반환:</strong> 당일 시험 종료 후(모든 답안지 제출 후) 고사본부 <strong>보관 전자기기를 반환</strong>한다.
+                        </span>
+                    </label>
+
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="hr-8">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            종례 후 학생들이 홈베이스에서 개인 물품을 챙겨 하교할 수 있도록 지도한다.
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 정감독 체크리스트 탭 -->
+        <section id="tab-main-proctor" class="tab-content hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col md:flex-row items-center gap-6">
+                <div class="flex-1 space-y-2">
+                    <span class="inline-block px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-full">2. 정감독 체크리스트</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">시험 진행 총괄 및 답안지 인계</h2>
+                    <p class="text-sm text-slate-600">
+                        본령 15분 전 고사본부에서 문답지를 수령하는 시점부터 시험 종료 후 평가 담당자에게 답안지를 직접 인계할 때까지의 핵심 절차입니다.
+                    </p>
+                </div>
+                <!-- 맞춤형 SVG 삽화: OMR 수정 서명/날인 안내 -->
+                <div class="w-56 shrink-0 flex justify-center">
+                    <svg viewBox="0 0 220 150" class="w-52 h-auto" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="10" y="10" width="200" height="130" rx="16" fill="#EFF6FF"/>
+                        <!-- OMR 카드 용지 -->
+                        <rect x="35" y="25" width="110" height="100" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+                        <rect x="45" y="35" width="90" height="14" rx="3" fill="#DBEAFE"/>
+                        <text x="90" y="45" font-family="sans-serif" font-size="8" font-weight="bold" fill="#1E40AF" text-anchor="middle">OMR 수정 확인란</text>
+                        <!-- 마킹 및 수정 표시 -->
+                        <circle cx="58" cy="65" r="5" fill="#1E293B"/>
+                        <circle cx="75" cy="65" r="5" fill="none" stroke="#94A3B8" stroke-width="1.5"/>
+                        <rect x="52" y="80" width="76" height="22" rx="4" fill="#FEF2F2" stroke="#F87171" stroke-width="1.5" stroke-dasharray="3 2"/>
+                        <text x="90" y="94" font-family="sans-serif" font-size="8" font-weight="bold" fill="#DC2626" text-anchor="middle">문항번호 + 서명/날인</text>
+                        <!-- 도장/펜 일러스트 -->
+                        <rect x="155" y="45" width="22" height="50" rx="6" fill="#2563EB"/>
+                        <rect x="152" y="92" width="28" height="10" rx="2" fill="#EF4444"/>
+                        <circle cx="166" cy="112" r="8" fill="none" stroke="#EF4444" stroke-width="2"/>
+                        <text x="166" y="115" font-family="sans-serif" font-size="7" font-weight="bold" fill="#EF4444" text-anchor="middle">인</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 정감독: 시험 전 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                        <span class="bg-blue-600 text-white text-xs px-2 py-0.5 rounded">STEP 1</span>
+                        <span>시험 전</span>
+                    </h3>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md" id="progress-main-before">0/5 완료</span>
+                </div>
+                <div class="space-y-3" data-group="main-before">
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="mp-1">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>문답지 수령:</strong> 본령 15분 전 고사본부에서 해당 시험실의 문제지·답안지 봉투를 수령한다. 학년, 과목, 고사실을 확인한다.
+                        </span>
+                    </label>
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 hover:bg-rose-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="mp-2">
+                        <div class="w-6 h-6 rounded-md border-2 border-rose-400 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-rose-900 font-medium leading-snug">
+                            전자기기 소지 및 불필요한 물품의 소지 확인을 통해 부정행위자가 발생하지 않도록 사전 예방한다.
+                        </span>
+                    </label>
+                    <div class="rounded-xl border border-slate-200 overflow-hidden">
+                        <label class="checkbox-wrapper flex items-start gap-3 p-3.5 hover:bg-slate-50 cursor-pointer transition-all">
+                            <input type="checkbox" class="hidden task-checkbox" data-id="mp-3">
+                            <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                                <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                            </div>
+                            <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                                <strong>응시자 확인:</strong> 배정 명령표를 통해 응시자 현황을 파악하고 응시·결시를 기록한다. 부감독과 안경 착용·변경 여부, 허용 소지품, 종이 자료 제출 상태를 점검한다.
+                            </span>
+                        </label>
+                        <div class="bg-blue-50/70 px-4 py-2.5 border-t border-slate-200 text-xs sm:text-sm text-blue-900">
+                            ※ 지각생은 시험본부에서 입실확인증 발급 후 입실시킨다.
+                        </div>
+                    </div>
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="mp-4">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>예비령:</strong> 문제지·답안지 봉투를 개봉하고 OMR을 배부한다. 과목명·학번·이름을 기재하도록 하고 정답 예비 마킹을 금지한다.
+                        </span>
+                    </label>
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="mp-5">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>준비령:</strong> 문제지를 배부한다. 면수와 인쇄 상태만 확인시킨 뒤 문제지를 반으로 접어 OMR로 덮고 본령까지 대기하도록 한다.
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 정감독: 시험 중 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                        <span class="bg-amber-600 text-white text-xs px-2 py-0.5 rounded">STEP 2</span>
+                        <span>시험 중</span>
+                    </h3>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md" id="progress-main-during">0/3 완료</span>
+                </div>
+                <div class="space-y-3" data-group="main-during">
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="mp-6">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>감독:</strong> 본령에 시험을 시작한다. 시험실에 상주하며 부감독과 협력해 응시 상태를 살핀다. 문항 내용 문의나 정정 필요 사항은 고사본부에 전달한다.
+                        </span>
+                    </label>
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="mp-7">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>OMR 수정:</strong> 학생 요청에 따라 <span class="underline font-bold text-primary-700">공동 수정테이프</span>를 사용하게 한다. 정답 수정은 OMR 수정 확인란에 문항 번호를 적고 그 위에 <strong>서명 또는 날인</strong>한다. 서답형은 수정 부분에도 서명 또는 날인한다.
+                        </span>
+                    </label>
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="mp-8">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>특이 상황:</strong> 화장실 이용 등 퇴실이 필요하면 부감독이 동행하도록 한다. 복도감독에게 화장실 이용을 알리고 입실 전 금속탐지를 요청한다. 부정행위 의심 상황은 발견 경위를 기록하고 절차에 따라 처리한다.
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 정감독: 종료 직후 및 답안지 인계 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                        <span class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded">STEP 3</span>
+                        <span>종료 직후 및 답안지 인계</span>
+                    </h3>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md" id="progress-main-after">0/4 완료</span>
+                </div>
+                <div class="space-y-3" data-group="main-after">
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="mp-9">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>답안 회수:</strong> 종료령 즉시 작성·수정을 멈추게 한다. 열 맨 뒤 학생이 OMR을 순서대로 걷게 하고 수량을 확인한 뒤 학생을 이동시킨다.
+                        </span>
+                    </label>
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="mp-10">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>여분 시험지 회수:</strong> 여분 시험지는 회수하여 시험본부에 제출한다.
+                        </span>
+                    </label>
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 hover:bg-rose-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="mp-11">
+                        <div class="w-6 h-6 rounded-md border-2 border-rose-400 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-800 leading-snug">
+                            <strong>답안지 정리:</strong> <span class="text-rose-700 font-bold">결시생 OMR에 결시 사유를 표기해 회수 봉투에 넣는다.</span> 서답형 미응답란은 <strong>×</strong> 표시하고 답안지를 앞번호가 위로 오게 정리한다.
+                        </span>
+                    </label>
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="mp-12">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>봉투 기록 및 인계:</strong> 응시 예정 인원, 실제 응시 인원, 결시자 성명과 번호를 봉투에 적고 답안지 수와 대조한다. 고사본부 평가 담당자에게 직접 인계하며 교체·폐기 답안지도 회수해 본부에서 파쇄한다.
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 부감독 체크리스트 탭 -->
+        <section id="tab-sub-proctor" class="tab-content hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col md:flex-row items-center gap-6">
+                <div class="flex-1 space-y-2">
+                    <span class="inline-block px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-bold rounded-full">3. 부감독 체크리스트</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">소지품 점검·필기구 관리 및 퇴실 동행</h2>
+                    <p class="text-sm text-slate-600">
+                        정감독과 협력하여 학생들의 소지품을 점검하고, 시험 중 화장실 이용 등 퇴실 학생의 동행 및 재입실 검사를 지원합니다.
+                    </p>
+                </div>
+                <!-- 맞춤형 SVG 삽화: 필기구 배부 및 수거 -->
+                <div class="w-48 shrink-0 flex justify-center">
+                    <svg viewBox="0 0 200 150" class="w-44 h-auto" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="15" y="15" width="170" height="120" rx="16" fill="#EEF2FF"/>
+                        <!-- 컴퓨터용 사인펜 -->
+                        <rect x="45" y="35" width="14" height="75" rx="3" fill="#1E293B"/>
+                        <rect x="45" y="50" width="14" height="15" fill="#EF4444"/>
+                        <polygon points="45,110 59,110 52,122" fill="#0F172A"/>
+                        <!-- 볼펜 -->
+                        <rect x="85" y="35" width="12" height="75" rx="3" fill="#2563EB"/>
+                        <polygon points="85,110 97,110 91,122" fill="#94A3B8"/>
+                        <!-- 지우개 -->
+                        <rect x="120" y="75" width="38" height="42" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+                        <rect x="120" y="88" width="38" height="20" fill="#3B82F6"/>
+                        <text x="139" y="101" font-family="sans-serif" font-size="7" font-weight="bold" fill="#FFFFFF" text-anchor="middle">지우개</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 부감독: 시험 전 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                        <span class="bg-indigo-600 text-white text-xs px-2 py-0.5 rounded">STEP 1</span>
+                        <span>시험 전</span>
+                    </h3>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md" id="progress-sub-before">0/3 완료</span>
+                </div>
+                <div class="space-y-3" data-group="sub-before">
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="sp-1">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>입실 확인 지원:</strong> 정감독과 함께 배정 명령표를 통해 안경 착용·변경 여부, 허용 소지품, 종이 자료 제출 상태를 점검한다.
+                        </span>
+                    </label>
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="sp-2">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>예비령:</strong> 컴퓨터용 사인펜, 볼펜, 지우개를 배부해 학생이 이상 유무를 확인하게 한다.
+                        </span>
+                    </label>
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="sp-3">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>준비령:</strong> 정감독과 문제지를 배부한다. 인쇄 상태만 확인하고 정해진 자세로 대기하도록 살핀다.
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 부감독: 시험 중 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                        <span class="bg-amber-600 text-white text-xs px-2 py-0.5 rounded">STEP 2</span>
+                        <span>시험 중</span>
+                    </h3>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md" id="progress-sub-during">0/3 완료</span>
+                </div>
+                <div class="space-y-3" data-group="sub-during">
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="sp-4">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>감독:</strong> 정감독과 함께 시험실을 살피고 인쇄 불량, 학생 요청, 의심 정황은 정감독에게 알린다.
+                        </span>
+                    </label>
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="sp-5">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>OMR 수정:</strong> 학생 요청에 따라 공동 수정테이프를 사용하게 한다. 정답 수정은 OMR 수정 확인란에 문항 번호를 적고 그 위에 서명 또는 날인한다. 서답형은 수정 부분에도 서명 또는 날인한다.
+                        </span>
+                    </label>
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="sp-6">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>화장실 및 부득이한 퇴실:</strong> 학생 1명씩 동행하고 소지품을 확인한다. 화장실 이용 후 재입실 전 복도감독의 추가 검사를 받도록 한다. 보건 사유는 시험본부로 인계한다.
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 부감독: 시험 종료 후 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                        <span class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded">STEP 3</span>
+                        <span>시험 종료 후</span>
+                    </h3>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md" id="progress-sub-after">0/1 완료</span>
+                </div>
+                <div class="space-y-3" data-group="sub-after">
+                    <label class="checkbox-wrapper flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                        <input type="checkbox" class="hidden task-checkbox" data-id="sp-7">
+                        <div class="w-6 h-6 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4 text-white hidden"></i>
+                        </div>
+                        <span class="text-sm sm:text-base text-slate-700 leading-snug">
+                            <strong>학교 물품 수거:</strong> 컴퓨터용 사인펜, 볼펜, 지우개를 수거하고 수량을 확인한다.
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 부정행위 대응 및 성적처리 탭 -->
+        <section id="tab-cheating-grading" class="tab-content hidden fade-in space-y-6">
+            <!-- 부정행위 대응 섹션 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 bg-rose-100 text-rose-800 text-xs font-bold rounded-full mb-1.5">4. 부정행위 대응</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">부정행위 의심·적발 시 확인과 보고 절차</h2>
+                    </div>
+                    <!-- 맞춤형 SVG 삽화: 조용한 관찰 및 기록 -->
+                    <div class="shrink-0">
+                        <svg viewBox="0 0 180 80" class="w-40 h-auto" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="5" y="5" width="170" height="70" rx="12" fill="#FFF1F2"/>
+                            <circle cx="45" cy="40" r="20" fill="#FFE4E6"/>
+                            <path d="M35 40 Q45 28 55 40 Q45 52 35 40 Z" fill="none" stroke="#E11D48" stroke-width="2.5"/>
+                            <circle cx="45" cy="40" r="4" fill="#E11D48"/>
+                            <text x="115" y="36" font-family="sans-serif" font-size="10" font-weight="bold" fill="#9F1239" text-anchor="middle">시험 중단 금지</text>
+                            <text x="115" y="52" font-family="sans-serif" font-size="9" fill="#BE123C" text-anchor="middle">시각·좌석·사실 기록</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 4단계 프로세스 카드 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+                        <div class="font-bold text-blue-900 flex items-center gap-2">
+                            <span class="bg-blue-600 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">1</span>
+                            현장 기록 (시험 중)
+                        </div>
+                        <p class="text-sm text-blue-950 leading-relaxed">
+                            전자기기 사용 등이 의심되면 <strong>공개 지적이나 시험 중단 없이 시각, 좌석과 관찰 사실을 기록</strong>하고 고사본부에 알린다.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <div class="font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-slate-700 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">2</span>
+                            종료 후 확인
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            별도 공간에서 교감 또는 평가부장을 포함한 <strong>교원 2인 이상 입회(동성 교원 참여)</strong>. 의심 기기는 보관하고 기기만 촬영하며, 거부 사실을 기록하고 기기 내부는 학생과 보호자 동의가 있을 때 열람한다.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <div class="font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-slate-700 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">3</span>
+                            증빙 및 심의
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            학생 자필 진술서와 감독교사 확인서 확보. 보호자에게 당일 사실을 알리고 학업성적관리위원회 심의 및 학교생활교육위원회 조치는 해당 절차에 따른다. <span class="text-rose-600 font-semibold">(AI 활용 부정행위는 교육청에 즉시 전화 보고)</span>
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-1.5">
+                        <div class="font-bold text-rose-900 flex items-center gap-2">
+                            <span class="bg-rose-600 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">4</span>
+                            성적 처리 기준
+                        </div>
+                        <ul class="text-sm text-rose-950 space-y-1 list-disc list-inside">
+                            <li>전자기기 착용·사용, 제출 안내 후 미제출·소지, 안경·기기 확인 불응 확인 시 <strong>당일 전 과목 0점</strong> 기준 적용 (이전 고사일은 명확한 증거가 있는 해당 시험에 적용)</li>
+                            <li>의심 정황만 있으면 기록 보관 및 차기 좌석·감독 조정</li>
+                            <li>일반 부정행위는 기존 매뉴얼의 해당 과목 0점 기준 적용</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 채점, 점수 확인 및 확정 섹션 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2 border-b border-slate-200 pb-3">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5 text-primary-600"></i>
+                    <span>채점, 점수 확인 및 성적 확정 절차</span>
+                </h3>
+
+                <div class="relative pl-6 border-l-2 border-primary-200 space-y-5 my-2">
+                    <div class="relative">
+                        <span class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-primary-600 border-4 border-white shadow"></span>
+                        <h4 class="font-bold text-slate-800 text-base">1. 답안지 인계 및 정답 배부</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            정감독 → 평가 담당자 → 교과 관리(출제)교사 순으로 인계한다. 평가 담당자는 당일 시험 종료 후 학급별로 정답을 배부한다.
+                        </p>
+                    </div>
+
+                    <div class="relative">
+                        <span class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-primary-600 border-4 border-white shadow"></span>
+                        <h4 class="font-bold text-slate-800 text-base">2. 서답형 채점 및 재검</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            지정 장소에서 1차 채점한다. 점수와 부분점수 기준을 공개하고 이의가 있으면 공동 출제교사가 협의한다. 재검교사는 검토 후 성적처리 담당자에게 답안지를 인계한다.
+                        </p>
+                    </div>
+
+                    <div class="relative">
+                        <span class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-primary-600 border-4 border-white shadow"></span>
+                        <h4 class="font-bold text-slate-800 text-base">3. 리딩 및 업로드</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            성적처리 담당자가 OMR을 리딩·업로드하고 교과 담당자에게 채점을 안내한다. 원안과 답안지는 지정 장소에서 보관하고 열람 시 평가 담당자 또는 교과 담당자가 입회한다.
+                        </p>
+                    </div>
+
+                    <div class="relative">
+                        <span class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-primary-600 border-4 border-white shadow"></span>
+                        <h4 class="font-bold text-slate-800 text-base">4. 이의신청 및 정정</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            교과 담당자는 개인별 정오표를 출력한다. 정정 기간에 성적처리실에서 학생의 이의를 확인한다. 수정 시 <strong>나이스(NEIS)에 사유를 기록하고 답안지에도 정정 사유와 서명 또는 날인</strong>을 남긴다.
+                        </p>
+                    </div>
+
+                    <div class="relative">
+                        <span class="absolute -left-[31px] top-0.5 w-4 h-4 rounded-full bg-emerald-600 border-4 border-white shadow"></span>
+                        <h4 class="font-bold text-slate-800 text-base">5. 마감 및 제출</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            교과 관리교사가 나이스 성적을 마감한다. 담임은 개인별 성적일람표에 학생 서명을 받아 평가 담당자에게 제출한다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. 문제지 보안 및 문항 오류 처리 탭 -->
+        <section id="tab-security-error" class="tab-content hidden fade-in space-y-6">
+            <!-- 인쇄·보관과 고사본부 인계 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                    <div>
+                        <span class="inline-block px-3 py-1 bg-slate-800 text-white text-xs font-bold rounded-full mb-1">5. 문제지 보안 및 문항 오류</span>
+                        <h2 class="text-xl font-bold text-slate-800">인쇄·보관과 고사본부 인계</h2>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="printer" class="w-4 h-4 text-primary-600"></i>
+                            시험 전 인쇄
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            교육평가부장이 인쇄를 주관한다. 교과 담당자는 시험실별 문제지 수량을 확인해 밀봉하고 평가 담당자에게 인계한다.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="lock" class="w-4 h-4 text-primary-600"></i>
+                            보관과 배부
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            평가 담당자는 밀봉된 시험지를 평가실 보관함에 보관한다. 매 교시 지정 장소로 옮겨 감독교사에게 인계한다. 관리(출제)교사는 정감독이 수령할 때까지 함께 보안을 유지한다.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                        <div class="font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="headset" class="w-4 h-4 text-amber-600"></i>
+                            시험 중 대기
+                        </div>
+                        <p class="text-sm text-amber-950 leading-relaxed">
+                            <strong>교과 관리(출제)교사 1명</strong>은 해당 시험이 끝날 때까지 교무실에 상주하며 문항 문의와 긴급 상황에 대응한다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 발견 시점별 오류 처리 테이블 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 bg-slate-50">
+                    <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                        <i data-lucide="git-branch" class="w-5 h-5 text-primary-600"></i>
+                        <span>발견 시점별 문항 오류 처리 절차</span>
+                    </h3>
+                </div>
+                <div class="divide-y divide-slate-200">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+                        <div class="sm:w-32 shrink-0">
+                            <span class="inline-block px-3 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold text-sm">시험 전</span>
+                        </div>
+                        <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            출제교사가 원안을 재작성하고 결재받아 평가 담당자에게 제출한다. 평가 담당자는 기존 결재 원본을 교체한다.
+                        </div>
+                    </div>
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 bg-amber-50/30">
+                        <div class="sm:w-32 shrink-0">
+                            <span class="inline-block px-3 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm">시험 중</span>
+                        </div>
+                        <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            출제교사가 <strong>교감에게 구두 보고</strong>한 뒤 정정 내용을 학생에게 알린다. 종료 후 수정 원안을 평가 담당자에게 제출한다.
+                        </div>
+                    </div>
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+                        <div class="sm:w-32 shrink-0">
+                            <span class="inline-block px-3 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold text-sm">시험 후</span>
+                        </div>
+                        <div class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            출제교사가 출제 오류 정정 사유서를 작성해 결재받은 뒤 평가 담당자에게 제출한다. <strong>학업성적관리위원회에서 심의</strong>한다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 정답 오류 및 재시험 결시 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2 border-b border-slate-200 pb-3">
+                    <i data-lucide="scale" class="w-5 h-5 text-primary-600"></i>
+                    <span>정답 오류 및 재시험 결시 처리 기준</span>
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+                        <div class="font-bold text-slate-800 text-sm sm:text-base mb-1">단순 정답 오기 / 채점기준표 정정</div>
+                        <p class="text-sm text-slate-600">
+                            인정점수 추가 등의 경우 교과협의록 제출 후 학업성적관리위원회에서 심의한다.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+                        <div class="font-bold text-slate-800 text-sm sm:text-base mb-1">정답이 2개인 경우</div>
+                        <p class="text-sm text-slate-600">
+                            <strong>복수 정답 처리</strong>를 원칙으로 한다. 교과협의록 등 사유서를 교육평가부에 제출하고 학업성적관리위원회에서 심의한다.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+                        <div class="font-bold text-slate-800 text-sm sm:text-base mb-1">정답이 없거나 3개 이상인 경우</div>
+                        <p class="text-sm text-slate-600">
+                            <strong>만점 조정(문항 삭제) 또는 재시험</strong>을 원칙으로 하며 교과협의회와 학업성적관리위원회에서 처리한다.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+                        <div class="font-bold text-slate-800 text-sm sm:text-base mb-1">재시험 결시자 처리</div>
+                        <p class="text-sm text-slate-600">
+                            재시험 결시자의 인정점은 학업성적관리위원회에서 결정한다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 하단 푸터 및 메시지 토스트 -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-6 px-4 mt-10">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div>2026학년도 2학기 2차 정기시험 감독 및 성적처리 연수 자료 | 교육평가부</div>
+            <div>체크리스트 진행 상태는 브라우저에 자동 저장됩니다.</div>
+        </div>
+    </footer>
+
+    <!-- 커스텀 알림 토스트 및 확인 모달 (alert/confirm 대체) -->
+    <div id="toast-msg" class="fixed bottom-5 right-5 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-blue-400"></i>
+        <span id="toast-text">알림 메시지</span>
+    </div>
+
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+            <h3 class="text-lg font-bold text-slate-800">체크리스트 초기화</h3>
+            <p class="text-sm text-slate-600">모든 체크리스트의 완료 표시를 초기화하시겠습니까?</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">취소</button>
+                <button onclick="executeReset()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">초기화</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Lucide 아이콘 초기화
+        lucide.createIcons();
+
+        // 상태 관리 키
+        const STORAGE_KEY = 'exam_training_2026_2_2_checklist';
+
+        // 탭 전환 함수
+        function switchTab(tabId) {
+            // 모든 탭 콘텐츠 숨김
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            // 선택한 탭 표시
+            const target = document.getElementById('tab-' + tabId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            // 네비게이션 버튼 스타일 업데이트
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-slate-300', 'hover:bg-white/10');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-slate-300', 'hover:bg-white/10');
+                }
+            });
+
+            // 모바일 스크롤 상단 이동
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 체크리스트 상태 로드 및 이벤트 바인딩
+        function initChecklists() {
+            let savedState = {};
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) savedState = JSON.parse(raw);
+            } catch (e) {
+                console.error('로컬 스토리지 로드 오류:', e);
+            }
+
+            const checkboxes = document.querySelectorAll('.task-checkbox');
+            checkboxes.forEach(cb => {
+                const id = cb.dataset.id;
+                if (savedState[id]) {
+                    cb.checked = true;
+                }
+
+                cb.addEventListener('change', () => {
+                    saveChecklistState();
+                    updateProgressUI();
+                });
+            });
+
+            updateProgressUI();
+        }
+
+        // 상태 저장
+        function saveChecklistState() {
+            const state = {};
+            document.querySelectorAll('.task-checkbox').forEach(cb => {
+                state[cb.dataset.id] = cb.checked;
+            });
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('로컬 스토리지 저장 오류:', e);
+            }
+        }
+
+        // 진행률 UI 업데이트
+        function updateProgressUI() {
+            const allCheckboxes = document.querySelectorAll('.task-checkbox');
+            const totalCount = allCheckboxes.length;
+            let checkedCount = 0;
+
+            allCheckboxes.forEach(cb => {
+                if (cb.checked) checkedCount++;
+            });
+
+            const percent = totalCount > 0 ? Math.round((checkedCount / totalCount) * 100) : 0;
+            const totalTextEl = document.getElementById('total-progress-text');
+            if (totalTextEl) {
+                totalTextEl.textContent = `${percent}% (${checkedCount}/${totalCount})`;
+            }
+
+            // 그룹별 진행률 업데이트
+            document.querySelectorAll('[data-group]').forEach(groupEl => {
+                const groupName = groupEl.dataset.group;
+                const groupCbs = groupEl.querySelectorAll('.task-checkbox');
+                const gTotal = groupCbs.length;
+                let gChecked = 0;
+                groupCbs.forEach(cb => {
+                    if (cb.checked) gChecked++;
+                });
+
+                const badge = document.getElementById('progress-' + groupName);
+                if (badge) {
+                    badge.textContent = `${gChecked}/${gTotal} 완료`;
+                    if (gChecked === gTotal && gTotal > 0) {
+                        badge.classList.remove('bg-slate-100', 'text-slate-600');
+                        badge.classList.add('bg-emerald-100', 'text-emerald-800');
+                    } else {
+                        badge.classList.add('bg-slate-100', 'text-slate-600');
+                        badge.classList.remove('bg-emerald-100', 'text-emerald-800');
+                    }
+                }
+            });
+        }
+
+        // 초기화 모달 열기/닫기
+        function resetAllChecklists() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeReset() {
+            document.querySelectorAll('.task-checkbox').forEach(cb => {
+                cb.checked = false;
+            });
+            saveChecklistState();
+            updateProgressUI();
+            closeResetModal();
+            showToast('모든 체크리스트가 초기화되었습니다.');
+        }
+
+        // 토스트 알림 함수
+        function showToast(message) {
+            const toast = document.getElementById('toast-msg');
+            const text = document.getElementById('toast-text');
+            text.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // 페이지 로드 시 실행
+        window.addEventListener('DOMContentLoaded', initChecklists);
+    </script>
+</body>
+</html>
